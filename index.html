@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robo-Arena: Misi Aritmatika</title>
+<style>
+:root{--bg:#070b1f;--pn:#121a3a;--st:#8a97b5;--cy:#00e5ff;--pu:#8b5cf6;--or:#ff7a1a;--tx:#e6ecff;--u:min(94vw,640px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at 20% 0,#14214f,#070b1f 60%);color:var(--tx);min-height:100vh}
+.deco{position:fixed;inset:0;pointer-events:none;font-size:40px;opacity:.1;overflow:hidden}
+.deco span{position:absolute;pointer-events:none}
+header{text-align:center;padding:12px 8px 2px}
+header h1{margin:0;font-size:clamp(18px,4vw,28px);color:var(--cy);letter-spacing:1px;text-shadow:0 0 12px var(--cy)}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px}
+nav button,.btn{font:inherit;cursor:pointer;border:1px solid var(--cy);background:#0c1431;color:var(--cy);border-radius:8px;padding:8px 12px;font-weight:600}
+nav button.on,.btn.pri{background:var(--cy);color:#04101f;box-shadow:0 0 12px #00e5ff88}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1000px;margin:0 auto;padding:6px 10px 40px;position:relative}
+section{display:none;background:var(--pn);border:1px solid #2b3a75;border-radius:12px;padding:14px}
+section.on{display:block}
+h2{margin-top:0;color:var(--cy)}h3{color:var(--or);margin-bottom:4px}
+.box{background:#0b1230;border-left:4px solid var(--pu);padding:8px 12px;margin:8px 0;border-radius:6px}
+.rumus{background:#04101f;color:#7ff3ff;padding:8px 12px;border:1px solid var(--cy);border-radius:8px;font-family:Consolas,monospace;margin:6px 0}
+.tip{border-left-color:var(--or)}
+.game{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.bw{position:relative;width:var(--u);height:calc(var(--u)/2);border:2px solid var(--st);border-radius:8px;overflow:hidden;background:#0a1128}
+.board{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,1fr);width:100%;height:100%}
+.cell{border:1px solid #1d2a5c;font-size:calc(var(--u)*.022);padding:1px 3px;color:var(--st);position:relative;background:#0e1738}
+.cell i{position:absolute;right:2px;bottom:0;font-style:normal;font-size:calc(var(--u)*.036);pointer-events:none}
+.cell.tb{background:#4a2606}.cell.em{background:#2e1a63}.cell.dc{background:#05414d}.cell.fin{background:#5a4a00}.cell.st1{background:#0b3a22}
+svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pawn{position:absolute;width:10%;height:20%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*.05);transition:left .22s,top .22s;pointer-events:none;z-index:3;filter:drop-shadow(0 0 4px #00e5ff)}
+.side{flex:1;min-width:260px;max-width:380px}
+.panel{background:#0b1230;border:1px solid #2b3a75;border-radius:10px;padding:10px;margin-bottom:10px}
+.panel input{font:inherit;padding:5px;width:100%;margin:3px 0;border:1px solid var(--st);border-radius:6px;background:#04101f;color:var(--tx)}
+.dice{font-family:Consolas,monospace;font-size:44px;text-align:center;color:var(--or);text-shadow:0 0 10px var(--or)}.dice.roll{animation:bl .2s steps(2) infinite}
+@keyframes bl{50%{opacity:.3}}
+.bat{height:10px;background:#04101f;border:1px solid var(--st);border-radius:6px;overflow:hidden}.bat div{height:100%;background:linear-gradient(90deg,var(--or),var(--cy));width:100%}
+.log{height:130px;overflow:auto;font-size:13px;background:#04101f;border:1px solid #2b3a75;padding:6px;border-radius:6px;font-family:Consolas,monospace}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;padding:10px}
+.modal.on{display:flex}
+.mbox{background:var(--pn);border:2px solid var(--cy);box-shadow:0 0 24px #00e5ff66;border-radius:12px;max-width:580px;width:100%;max-height:92vh;overflow:auto;padding:14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--tx);margin:6px 0;padding:9px;border:1px solid var(--pu);border-radius:8px;background:#0b1230;cursor:pointer}
+.opt:hover:not(:disabled){background:#1a2563}
+.opt.ok{background:#0d5a33;border-color:#2cff8a}.opt.no{background:#5a1420;border-color:#ff4d6d}
+.timer{float:right;background:#04101f;color:var(--or);border:1px solid var(--or);border-radius:20px;padding:2px 12px;font-weight:bold;font-family:Consolas,monospace}
+.fb{margin-top:8px;padding:8px;border-radius:8px;background:#04101f;border:1px dashed var(--cy)}
+.win .mbox{text-align:center;font-size:20px}
+.conf{position:fixed;top:-40px;font-size:28px;pointer-events:none;animation:fall 3s linear forwards;z-index:60}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.chips .btn{margin:2px;font-size:13px}
+.q{border:1px solid #2b3a75;background:#0b1230;border-radius:8px;padding:8px;margin:8px 0}
+.lvl button{font-size:26px;margin:3px;background:#0b1230;border:1px solid var(--st);border-radius:8px;cursor:pointer}.lvl button.on{background:var(--pu)}
+textarea{width:100%;font:inherit;padding:6px;border:1px solid var(--st);border-radius:6px;min-height:60px;background:#04101f;color:var(--tx)}
+</style>
+</head>
+<body>
+<div class="deco"><span style="left:4%;top:10%">⚙️</span><span style="left:90%;top:12%">🛰️</span><span style="left:7%;top:75%">🔩</span><span style="left:86%;top:78%">⚙️</span></div>
+<header><h1>🤖 ROBO-ARENA: MISI ARITMATIKA</h1><div style="color:var(--st)">Baris dan Deret Aritmatika · Matematika SMA</div></header>
+<nav>
+<button data-tab="game" class="on">🤖 Game Arena Robot</button>
+<button data-tab="tujuan">🎯 Tujuan Pembelajaran</button>
+<button data-tab="materi">📚 Materi &amp; Contoh Soal</button>
+<button data-tab="latsol">📝 Latihan Soal (Latsol)</button>
+<button data-tab="refleksi">🔋 Refleksi</button>
+</nav>
+<main>
+<section id="game" class="on">
+<div class="game">
+<div class="bw"><div class="board" id="board"></div><svg class="ov" id="ov" viewBox="0 0 100 50"></svg><div id="pawns"></div></div>
+<div class="side">
+<div class="panel"><b>Mode:</b>
+<button class="btn pri" data-act="mode" data-m="1" id="m1">1 Pemain (vs Bot)</button>
+<button class="btn" data-act="mode" data-m="2" id="m2">2 Pemain</button>
+<input id="n1" value="Pemain 1" placeholder="Nama Pemain 1 🤖"><input id="n2" value="Pemain 2" placeholder="Nama Pemain 2 🦾" style="display:none">
+<button class="btn" data-act="reset">🔄 Reset Game</button> <button class="btn" data-act="mute" id="mute">🔊 Suara</button></div>
+<div class="panel"><div id="turn" style="font-weight:bold">Giliran: -</div><div class="dice" id="dice">[ 0 ]</div>
+<button class="btn pri" data-act="roll" id="rollBtn" style="width:100%">⚡ Aktifkan Generator Langkah (Spasi)</button>
+<div style="margin-top:6px">🔋 Baterai (akurasi): <span id="batp">100%</span></div><div class="bat"><div id="batb"></div></div>
+<div id="score" style="margin-top:4px">✅ 0 | ❌ 0</div></div>
+<div class="panel"><b>Log Sistem:</b><div class="log" id="log"></div></div>
+<div style="font-size:12px;color:var(--st)">⚡ Turbo (+4) · 💥 EMP (−3) · 💾 Data Core (+3). Setiap bergerak, jawab tantangan kode!</div>
+</div></div>
+</section>
+
+<section id="tujuan">
+<h2>🎯 Tujuan Pembelajaran</h2>
+<h3>Capaian Pembelajaran (CP)</h3>
+<div class="box">Peserta didik dapat menggeneralisasi pola bilangan dan menggunakan barisan serta deret aritmatika untuk menyelesaikan masalah kontekstual yang berkaitan dengan pertumbuhan linear.</div>
+<h3>Tujuan Pembelajaran (TP)</h3>
+<div class="box">Peserta didik mampu menentukan suku ke-n, suku tengah, sisipan, dan jumlah n suku pertama barisan serta deret aritmatika, lalu menerapkannya pada situasi sehari-hari dengan teliti dan logis.</div>
+<h3>Indikator Pencapaian Kompetensi</h3>
+<ol><li>Mengidentifikasi suku pertama (a) dan beda (b) dari suatu pola bilangan.</li>
+<li>Menentukan suku ke-n barisan aritmatika menggunakan Uₙ = a + (n − 1)b.</li>
+<li>Menentukan suku tengah dan menyelesaikan masalah sisipan pada barisan aritmatika.</li>
+<li>Menentukan jumlah n suku pertama deret aritmatika (Sₙ), termasuk mencari Uₙ dari Sₙ.</li>
+<li>Menyelesaikan soal cerita kontekstual yang memodelkan barisan dan deret aritmatika.</li></ol>
+</section>
+
+<section id="materi">
+<h2>📚 Materi &amp; Contoh Soal</h2>
+<h3>1. Konsep Dasar: Pola Bilangan, a, dan b</h3><p>Barisan aritmatika memiliki selisih dua suku berurutan yang tetap (beda). a = U₁ adalah suku pertama.</p><div class="rumus">b = Uₙ − Uₙ₋₁</div>
+<div class="box tip">💡 <b>Tips cepat a dan b dari dua suku:</b> b = (Uₚ − Uᵩ)/(p − q), lalu a = Uₚ − (p − 1)b.</div>
+<div class="box"><b>Contoh:</b> 5, 9, 13, ... → a = 5, b = 9 − 5 = 4.</div>
+<h3>2. Suku ke-n</h3><div class="rumus">Uₙ = a + (n − 1)b</div>
+<div class="box"><b>Contoh:</b> U₃ = 11, U₇ = 27. b = (27 − 11)/4 = 4; a = 11 − 2·4 = 3. Maka U₁₀ = 3 + 9·4 = <b>39</b>.</div>
+<h3>3. Suku Tengah (Uₜ)</h3><p>Untuk barisan dengan banyak suku ganjil.</p><div class="rumus">Uₜ = (a + Uₙ)/2 ; Uₜ = U<sub>(n+1)/2</sub></div>
+<div class="box"><b>Contoh:</b> a = 4, suku terakhir 28 → Uₜ = (4 + 28)/2 = <b>16</b>.</div>
+<h3>4. Sisipan</h3><p>Jika di antara dua suku disisipkan k bilangan, beda baru:</p><div class="rumus">b′ = b/(k + 1) ; banyak suku baru n′ = n + (n − 1)k</div>
+<div class="box"><b>Contoh:</b> Antara 4 dan 28 disisipkan 5 bilangan: b′ = (28 − 4)/(5 + 1) = <b>4</b>.</div>
+<h3>5. Jumlah n Suku Pertama (Sₙ)</h3><div class="rumus">Sₙ = n/2 (2a + (n − 1)b) = n/2 (a + Uₙ) ; Uₙ = Sₙ − Sₙ₋₁</div>
+<div class="box"><b>Contoh:</b> 3 + 7 + 11 + ... (20 suku): S₂₀ = 10(6 + 19·4) = <b>820</b>.</div>
+<h3>6. Aplikasi Kontekstual</h3><p>Produksi komponen robot, kapasitas energi berkala, tabungan, atau cicilan yang bertambah tetap tiap periode dimodelkan sebagai barisan/deret aritmatika. Tentukan a, b, dan n, lalu pilih Uₙ (nilai periode ke-n) atau Sₙ (total sampai periode ke-n).</p>
+<div class="box"><b>Contoh:</b> Produksi hari pertama 120 komponen, naik 15 per hari. Hari ke-10: 120 + 9·15 = 255. Total 10 hari: S₁₀ = 5(240 + 135) = <b>1.875</b>.</div>
+</section>
+
+<section id="latsol">
+<h2>📝 Latihan Soal</h2>
+<div class="chips" id="chips"></div>
+<div id="lscore" style="font-weight:bold;margin:6px 0"></div>
+<div id="qlist"></div>
+<button class="btn" data-act="lreset">🔄 Reset Latihan</button>
+</section>
+
+<section id="refleksi">
+<h2>🔋 Refleksi</h2>
+<div class="box" id="rekap"></div>
+<h3>Tingkat pemahamanku</h3>
+<div class="lvl"><button data-act="lvl" data-v="0" title="Belum paham">😟</button><button data-act="lvl" data-v="1" title="Sedikit paham">😐</button><button data-act="lvl" data-v="2" title="Cukup paham">🙂</button><button data-act="lvl" data-v="3" title="Sangat paham">🤩</button></div>
+<h3>Ceklis penguasaan</h3><div id="cek"></div>
+<h3>Jurnal refleksi</h3>
+<label>1. Apa yang paling kupahami hari ini?</label><textarea id="j0"></textarea>
+<label>2. Bagian mana yang masih sulit bagiku?</label><textarea id="j1"></textarea>
+<label>3. Apa rencanaku untuk memperbaikinya?</label><textarea id="j2"></textarea>
+<p><button class="btn pri" data-act="copy">📋 Salin Laporan Refleksi</button> <span id="copied"></span></p>
+</section>
+</main>
+
+<div class="modal" id="qm"><div class="mbox"><span class="timer" id="tm">45</span><div id="qwho" style="font-weight:bold"></div><div id="qtype" class="box"></div><div id="qtext" style="font-size:17px;margin:6px 0"></div><div id="qopts"></div><div class="fb" id="fb" style="display:none"></div><button class="btn pri" id="cont" data-act="cont" style="display:none;margin-top:8px">Lanjut ▶</button></div></div>
+<div class="modal win" id="wm"><div class="mbox"><div style="font-size:56px">⚛️🤖</div><div id="wtxt"></div><p><button class="btn pri" data-act="reset">Misi Baru</button></p></div></div>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+var $=function(s){return document.querySelector(s)};
+var CATS={dasar:'Konsep Dasar',un:'Suku ke-n',ut:'Suku Tengah',sisip:'Sisipan',sn:'Jumlah Sn',kontek:'Kontekstual'};
+var Q=[
+['dasar','Pada barisan 5, 9, 13, 17, ... nilai suku pertama (a) dan beda (b) berturut-turut adalah ....',['a=5, b=4','a=4, b=5','a=5, b=9','a=9, b=4'],0,'a = U₁ = 5; b = U₂ − U₁ = 9 − 5 = 4.'],
+['dasar','Beda barisan 20, 17, 14, 11, ... adalah ....',['3','−3','−17','37'],1,'b = U₂ − U₁ = 17 − 20 = −3.'],
+['dasar','Diketahui U₂ = 7 dan U₅ = 16. Nilai a dan b adalah ....',['a=4, b=3','a=3, b=4','a=7, b=3','a=4, b=9'],0,'b = (U₅ − U₂)/(5 − 2) = 9/3 = 3. a = U₂ − b = 7 − 3 = 4.'],
+['dasar','Barisan berikut yang merupakan barisan aritmatika adalah ....',['2, 4, 8, 16','1, 4, 9, 16','3, 8, 13, 18','1, 2, 4, 7'],2,'Beda harus tetap: 8−3 = 5, 13−8 = 5, 18−13 = 5. Barisan lain memiliki beda yang berubah-ubah.'],
+['un','Suku ke-15 barisan 3, 7, 11, ... adalah ....',['59','63','56','60'],0,'a = 3, b = 4. U₁₅ = 3 + 14·4 = 59.'],
+['un','Barisan aritmatika dengan a = 2 dan b = 5. Suku ke-20 adalah ....',['97','102','100','95'],0,'U₂₀ = 2 + 19·5 = 97.'],
+['un','Diketahui U₃ = 11 dan U₇ = 27. Suku ke-10 adalah ....',['39','43','35','41'],0,'b = (27 − 11)/4 = 4; a = 11 − 2·4 = 3; U₁₀ = 3 + 9·4 = 39.'],
+['un','Pada barisan 100, 92, 84, ... bilangan 20 merupakan suku ke- ....',['10','11','12','13'],1,'b = −8. 20 = 100 + (n − 1)(−8) → n − 1 = 10 → n = 11.'],
+['un','Banyak suku pada barisan 7, 10, 13, ..., 70 adalah ....',['21','22','23','24'],1,'b = 3. 70 = 7 + (n − 1)3 → n − 1 = 21 → n = 22.'],
+['ut','Suatu barisan aritmatika memiliki 7 suku, suku pertama 4 dan suku terakhir 28. Suku tengahnya adalah ....',['14','16','18','12'],1,'Uₜ = (a + Uₙ)/2 = (4 + 28)/2 = 16.'],
+['ut','Suku tengah suatu barisan aritmatika adalah 20 dan suku pertamanya 8. Suku terakhirnya adalah ....',['28','32','36','40'],1,'Uₜ = (a + Uₙ)/2 → 40 = 8 + Uₙ → Uₙ = 32.'],
+['ut','Tiga bilangan membentuk barisan aritmatika dengan jumlah 45. Suku tengahnya adalah ....',['10','12','15','20'],2,'Misal (x − b), x, (x + b). Jumlahnya 3x = 45 → x = 15.'],
+['ut','(HOTS) Pada barisan aritmatika, U₄ + U₈ = 30. Nilai U₆ adalah ....',['10','15','20','30'],1,'U₆ adalah suku tengah antara U₄ dan U₈: U₆ = (U₄ + U₈)/2 = 15.'],
+['sisip','Di antara 4 dan 28 disisipkan 5 bilangan sehingga terbentuk barisan aritmatika. Beda barisan baru adalah ....',['3','4','5','6'],1,'b′ = (28 − 4)/(5 + 1) = 24/6 = 4.'],
+['sisip','Di antara 10 dan 70 disisipkan 9 bilangan. Beda barisan baru adalah ....',['6','7','8','5'],0,'b′ = (70 − 10)/(9 + 1) = 6.'],
+['sisip','Di antara 3 dan 23 disisipkan 4 bilangan membentuk barisan aritmatika. Jumlah seluruh suku barisan baru adalah ....',['78','65','90','72'],0,'b′ = 20/5 = 4. Banyak suku n = 4 + 2 = 6. S₆ = 6/2 (3 + 23) = 78.'],
+['sisip','(HOTS) Di antara 2 dan 32 disisipkan k bilangan sehingga beda barisan baru 5. Nilai k adalah ....',['4','5','6','7'],1,'b′ = 30/(k + 1) = 5 → k + 1 = 6 → k = 5.'],
+['sn','Jumlah 20 suku pertama deret 3 + 7 + 11 + ... adalah ....',['820','800','860','840'],0,'a = 3, b = 4. S₂₀ = 10(2·3 + 19·4) = 10 × 82 = 820.'],
+['sn','Deret aritmatika dengan a = 5 dan b = 2. Nilai S₁₀ adalah ....',['140','130','150','120'],0,'S₁₀ = 5(2·5 + 9·2) = 5 × 28 = 140.'],
+['sn','Nilai dari 2 + 4 + 6 + ... + 100 adalah ....',['2.550','2.500','5.050','2.650'],0,'a = 2, b = 2, Uₙ = 100 → n = 50. S₅₀ = 25(2 + 100) = 2.550.'],
+['sn','Jumlah n suku pertama suatu deret adalah Sₙ = n² + 3n. Nilai U₅ adalah ....',['12','10','14','40'],0,'U₅ = S₅ − S₄ = (25 + 15) − (16 + 12) = 40 − 28 = 12.'],
+['sn','Suatu deret aritmatika memiliki a = 2 dan S₁₀ = 155. Bedanya adalah ....',['2','3','4','5'],1,'S₁₀ = 5(4 + 9b) = 155 → 4 + 9b = 31 → b = 3.'],
+['sn','(HOTS) Jumlah semua bilangan asli kelipatan 3 yang kurang dari 100 adalah ....',['1.683','1.650','1.716','1.617'],0,'Deret 3, 6, ..., 99: a = 3, b = 3, n = 33. S₃₃ = 33/2 (3 + 99) = 1.683.'],
+['kontek','Sebuah robot merakit 120 komponen pada hari pertama dan produksinya bertambah 15 komponen tiap hari. Produksi pada hari ke-10 adalah ... komponen.',['255','270','240','135'],0,'U₁₀ = 120 + 9·15 = 255.'],
+['kontek','Produksi robot hari pertama 120 komponen, bertambah 15 tiap hari. Total produksi selama 10 hari adalah ... komponen.',['1.875','1.800','2.550','1.950'],0,'S₁₀ = 10/2 (2·120 + 9·15) = 5 × 375 = 1.875.'],
+['kontek','Kapasitas energi sebuah sel baterai pada siklus pertama 200 unit dan bertambah 50 unit tiap siklus. Kapasitas mencapai 600 unit pada siklus ke- ....',['8','9','10','12'],1,'600 = 200 + (n − 1)50 → n − 1 = 8 → n = 9.'],
+['kontek','Rina menabung Rp10.000 pada hari pertama, lalu menambah Rp2.000 setiap hari berikutnya. Tabungan setelah 12 hari adalah ....',['Rp252.000','Rp240.000','Rp264.000','Rp232.000'],0,'S₁₂ = 12/2 (2·10.000 + 11·2.000) = 6 × 42.000 = Rp252.000.'],
+['kontek','(HOTS) Sebuah aula memiliki 15 baris kursi. Baris pertama 12 kursi dan tiap baris berikutnya bertambah 3 kursi. Jumlah seluruh kursi adalah ....',['495','450','540','510'],0,'S₁₅ = 15/2 (2·12 + 14·3) = 7,5 × 66 = 495.']
+];
+var S={g:{c:0,w:0},l:{c:0,w:0},lvl:-1,cek:[0,0,0,0,0,0],j:['','','']};
+try{var raw=localStorage.getItem('roboArena');if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+function save(){try{localStorage.setItem('roboArena',JSON.stringify(S))}catch(e){}}
+/* Audio */
+var AC=null,muted=false;
+function tone(f,d,t,dl){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+(dl||0);o.type=t||'square';o.frequency.value=f;g.gain.setValueAtTime(.08,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+var SFX={roll:function(){for(var i=0;i<6;i++)tone(200+i*60,.06,'square',i*.06)},step:function(){tone(700,.04,'square')},ok:function(){tone(700,.1,'triangle');tone(1050,.18,'triangle',.1)},bad:function(){tone(180,.3,'sawtooth')},turbo:function(){[300,450,700,1000,1400].forEach(function(f,i){tone(f,.09,'sawtooth',i*.06)})},zap:function(){[900,500,250,120].forEach(function(f,i){tone(f,.1,'sawtooth',i*.07)})},win:function(){[523,659,784,1047,1319,1047,1319].forEach(function(f,i){tone(f,.18,'triangle',i*.13)})}};
+/* Papan: 50 node, 10 kolom x 5 baris */
+var TB={6:1,18:1,27:1,35:1,42:1},EM={13:1,23:1,32:1,40:1,47:1},DC={9:1,16:1,30:1,45:1},TOT=50;
+function rc(n){var r=Math.floor((n-1)/10),c=r%2===0?(n-1)%10:9-(n-1)%10;return{r:r,c:c}}
+function ctr(n){var p=rc(n);return{x:p.c*10+5,y:(4-p.r)*10+5}}
+(function build(){var h='';for(var r=4;r>=0;r--)for(var c=0;c<10;c++){var n=r*10+(r%2===0?c+1:10-c),cl='cell',ic='';
+if(n===1){cl+=' st1';ic='🔌'}else if(n===50){cl+=' fin';ic='⚛️'}else if(TB[n]){cl+=' tb';ic='⚡'}else if(EM[n]){cl+=' em';ic='💥'}else if(DC[n]){cl+=' dc';ic='💾'}
+h+='<div class="'+cl+'">'+n+'<i>'+ic+'</i></div>'}
+$('#board').innerHTML=h;var pts=[];for(var n=1;n<=TOT;n++){var q=ctr(n);pts.push(q.x+','+q.y)}
+$('#ov').innerHTML='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#00e5ff" stroke-opacity=".35" stroke-width="1.2" stroke-linejoin="round"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#8b5cf6" stroke-opacity=".5" stroke-width=".3" stroke-dasharray="1 1"/>'})();
+/* Game */
+var P=[],turn=0,mode=1,busy=false,cur=null,tmr=null,left=45,order=[],over=false,pend=false;
+var AV=['🤖','🦾'];
+function log(t){var l=$('#log');l.innerHTML='<div>&gt; '+t+'</div>'+l.innerHTML}
+function place(){var h='';P.forEach(function(p,i){var q=rc(p.pos),off=i?'6%':'-6%';h+='<div class="pawn" style="left:'+q.c*10+'%;top:'+(4-q.r)*20+'%;transform:translateX('+off+')">'+AV[i]+'</div>'});$('#pawns').innerHTML=h}
+function upd(){$('#turn').textContent='Giliran: '+AV[turn]+' '+P[turn].name;var t=S.g.c+S.g.w,a=t?Math.round(S.g.c/t*100):100;$('#score').textContent='✅ '+S.g.c+' | ❌ '+S.g.w;$('#batp').textContent=a+'%';$('#batb').style.width=a+'%';$('#rollBtn').disabled=busy||P[turn].bot||over}
+function reset(){var n1=$('#n1').value.trim()||'Pemain 1',n2=$('#n2').value.trim()||'Pemain 2';P=[{name:n1,pos:1,bot:false},{name:mode===1?'Bot AI Mecha':n2,pos:1,bot:mode===1}];turn=0;busy=false;over=false;order=[];$('#log').innerHTML='';$('#wm').classList.remove('on');$('#qm').classList.remove('on');clearInterval(tmr);log('Sistem aktif. Semua robot di Docking Station.');place();upd()}
+function wait(ms,f){setTimeout(f,ms)}
+function roll(){if(busy||over||(P[turn].bot&&!pend))return;busy=true;upd();var d=$('#dice');d.classList.add('roll');SFX.roll();var k=0,iv=setInterval(function(){d.textContent='[ '+(1+Math.floor(Math.random()*6))+' ]';if(++k>7){clearInterval(iv);d.classList.remove('roll');var v=1+Math.floor(Math.random()*6);d.textContent='[ '+v+' ]';log(AV[turn]+' '+P[turn].name+' mengaktifkan generator: <b>'+v+'</b> langkah');move(v)}},70)}
+function move(v){var p=P[turn];if(p.pos+v>TOT){log('Butuh langkah pas ke Inti Reaktor. Giliran dialihkan.');return next()}var t=p.pos+v;(function step(){if(p.pos<t){p.pos++;SFX.step();place();wait(230,step)}else land()})()}
+function land(){var p=P[turn];if(p.pos===TOT)return win();openQuiz(TB[p.pos]?'turbo':EM[p.pos]?'emp':DC[p.pos]?'data':'normal')}
+var TX={normal:'Node biasa: benar = sistem stabil (bertahan), salah/waktu habis = error, mundur 2 node.',turbo:'⚡ Turbo Booster: benar = melesat +4 node, salah = booster gagal aktif.',emp:'💥 Korsleting / EMP Trap: benar = firewall aktif (aman), salah = mundur 3 node.',data:'💾 Data Core Misteri: benar = maju +3 node ekstra, salah = data terkunci.'};
+function pick(){if(!order.length){order=Q.map(function(_,i){return i});order.sort(function(){return Math.random()-.5})}return Q[order.pop()]}
+function openQuiz(ty){var q=pick(),p=P[turn];cur={q:q,ty:ty,done:false};$('#qwho').textContent=AV[turn]+' '+p.name+' – Node '+p.pos;$('#qtype').textContent=TX[ty];$('#qtext').textContent=q[1];
+var h='';q[2].forEach(function(o,i){h+='<button class="opt" data-act="ans" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+o+'</button>'});$('#qopts').innerHTML=h;$('#fb').style.display='none';$('#cont').style.display='none';$('#qm').classList.add('on');left=45;$('#tm').textContent=left;clearInterval(tmr);
+tmr=setInterval(function(){left--;$('#tm').textContent=left;if(left<=0)answer(-1)},1000);
+if(p.bot)wait(1800,function(){if(cur&&!cur.done)answer(Math.random()<.7?q[3]:(q[3]+1)%4)})}
+function answer(i){if(!cur||cur.done)return;cur.done=true;clearInterval(tmr);var q=cur.q,ok=i===q[3],bot=P[turn].bot;cur.ok=ok;
+[].forEach.call(document.querySelectorAll('.opt'),function(b,k){b.disabled=true;if(k===q[3])b.classList.add('ok');else if(k===i)b.classList.add('no')});
+if(!bot){if(ok)S.g.c++;else S.g.w++;save();upd()}
+ok?SFX.ok():SFX.bad();var f=$('#fb');f.style.display='block';f.innerHTML=(i===-1?'⏰ Waktu habis! ':ok?'✅ <b>Benar!</b> ':'❌ <b>Salah.</b> ')+'<br><b>Langkah penyelesaian:</b> '+q[4];
+$('#cont').style.display='inline-block';if(bot)wait(2200,function(){if($('#qm').classList.contains('on'))cont()})}
+function cont(){if(!cur||!cur.done)return;var ok=cur.ok,ty=cur.ty,p=P[turn],old=p.pos,nm=AV[turn]+' '+p.name;cur=null;$('#qm').classList.remove('on');var np=old;
+if(ty==='normal'){if(ok)log(nm+': sistem stabil di node '+old+'.');else{np=Math.max(1,old-2);log(nm+': sistem error, mundur ke node '+np+'.');SFX.bad()}}
+else if(ty==='turbo'){if(ok){np=Math.min(TOT,old+4);log(nm+': TURBO! melesat ke node '+np+' ⚡');SFX.turbo()}else log(nm+': booster gagal aktif.')}
+else if(ty==='emp'){if(ok)log(nm+': firewall aktif, aman dari EMP 🛡️');else{np=Math.max(1,old-3);log(nm+': KORSLETING! mundur ke node '+np+' 💥');SFX.zap()}}
+else{if(ok){np=Math.min(TOT,old+3);log(nm+': Data Core terbuka! maju ke node '+np+' 💾');SFX.turbo()}else log(nm+': data terkunci.')}
+p.pos=np;place();wait(500,function(){if(p.pos===TOT)win();else next()})}
+function next(){turn=(turn+1)%2;busy=false;upd();if(P[turn].bot){busy=true;wait(900,function(){pend=true;busy=false;roll();pend=false})}}
+function win(){over=true;busy=false;SFX.win();var p=P[turn];log('🏆 '+p.name+' mencapai Inti Reaktor Utama!');$('#wtxt').innerHTML='<b>'+AV[turn]+' '+p.name+'</b> mengaktifkan Inti Reaktor!<br>MISI SELESAI ⚡';$('#wm').classList.add('on');upd();
+for(var i=0;i<28;i++){(function(i){var c=document.createElement('div');c.className='conf';c.textContent=['⚡','✨','🤖','🦾','🔋'][i%5];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*1.2+'s';document.body.appendChild(c);wait(4500,function(){c.remove()})})(i)}}
+/* Latsol */
+var filt='all',ans={};
+function renderChips(){var h='<button class="btn'+(filt==='all'?' pri':'')+'" data-act="filt" data-f="all">Semua</button>';Object.keys(CATS).forEach(function(k){h+='<button class="btn'+(filt===k?' pri':'')+'" data-act="filt" data-f="'+k+'">'+CATS[k]+'</button>'});$('#chips').innerHTML=h}
+function renderQ(){var h='',c=0,w=0;Q.forEach(function(q,i){if(filt!=='all'&&q[0]!==filt)return;var a=ans[i];h+='<div class="q"><b>'+(i+1)+'.</b> <small>['+CATS[q[0]]+']</small><div>'+q[1]+'</div>';
+q[2].forEach(function(o,k){var cl='opt';if(a!==undefined){if(k===q[3])cl+=' ok';else if(k===a)cl+=' no'}h+='<button class="'+cl+'" data-act="lans" data-q="'+i+'" data-i="'+k+'"'+(a!==undefined?' disabled':'')+'>'+String.fromCharCode(65+k)+'. '+o+'</button>'});
+if(a!==undefined){h+='<div class="fb">'+(a===q[3]?'✅ Benar. ':'❌ Salah. ')+'<b>Pembahasan:</b> '+q[4]+'</div>';a===q[3]?c++:w++}h+='</div>'});
+$('#qlist').innerHTML=h;$('#lscore').textContent='Skor sesi ini: ✅ '+c+' benar | ❌ '+w+' salah (bank soal: '+Q.length+')'}
+/* Refleksi */
+var CK=['Konsep dasar (a dan b)','Suku ke-n','Suku tengah','Sisipan','Jumlah n suku (Sn)','Aplikasi kontekstual'],LV=['Belum paham','Sedikit paham','Cukup paham','Sangat paham'];
+function acc(o){var t=o.c+o.w;return t?Math.round(o.c/t*100)+'%':'-'}
+function renderRef(){$('#rekap').innerHTML='<b>Game Arena Robot:</b> '+(S.g.c+S.g.w)+' soal dijawab, benar '+S.g.c+', akurasi '+acc(S.g)+'<br><b>Latihan Soal:</b> '+(S.l.c+S.l.w)+' soal dijawab, benar '+S.l.c+', akurasi '+acc(S.l);
+[].forEach.call(document.querySelectorAll('.lvl button'),function(b,i){b.classList.toggle('on',S.lvl===i)});
+var h='';CK.forEach(function(c,i){h+='<label style="display:block"><input type="checkbox" data-act="cek" data-i="'+i+'"'+(S.cek[i]?' checked':'')+'> '+c+'</label>'});$('#cek').innerHTML=h;for(var i=0;i<3;i++)$('#j'+i).value=S.j[i]||''}
+function report(){var t='LAPORAN REFLEKSI – Baris dan Deret Aritmatika\nGame Arena Robot: '+(S.g.c+S.g.w)+' soal, benar '+S.g.c+' (akurasi '+acc(S.g)+')\nLatihan Soal: '+(S.l.c+S.l.w)+' soal, benar '+S.l.c+' (akurasi '+acc(S.l)+')\nTingkat pemahaman: '+(S.lvl>=0?LV[S.lvl]:'belum dipilih')+'\nSub-bab dikuasai:\n';CK.forEach(function(c,i){t+=(S.cek[i]?'[x] ':'[ ] ')+c+'\n'});return t+'\nYang paling kupahami: '+S.j[0]+'\nYang masih sulit: '+S.j[1]+'\nRencana perbaikan: '+S.j[2]+'\n'}
+function copy(){var t=report(),m=$('#copied');function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');m.textContent='✅ Tersalin!'}catch(e){m.textContent='Salin manual dengan Ctrl+C'}a.remove()}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){m.textContent='✅ Tersalin!'},fb);else fb()}
+/* Event terpusat */
+document.addEventListener('click',function(e){var t=e.target.closest('[data-tab],[data-act]');if(!t)return;
+if(t.dataset.tab){[].forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b===t)});[].forEach.call(document.querySelectorAll('section'),function(s){s.classList.toggle('on',s.id===t.dataset.tab)});if(t.dataset.tab==='refleksi')renderRef();return}
+var a=t.dataset.act;
+if(a==='roll')roll();else if(a==='reset')reset();
+else if(a==='mute'){muted=!muted;t.textContent=muted?'🔇 Senyap':'🔊 Suara'}
+else if(a==='mode'){mode=+t.dataset.m;$('#m1').classList.toggle('pri',mode===1);$('#m2').classList.toggle('pri',mode===2);$('#n2').style.display=mode===2?'block':'none';reset()}
+else if(a==='ans')answer(+t.dataset.i);else if(a==='cont')cont();
+else if(a==='filt'){filt=t.dataset.f;renderChips();renderQ()}
+else if(a==='lans'){var qi=+t.dataset.q,k=+t.dataset.i;if(ans[qi]!==undefined)return;ans[qi]=k;if(k===Q[qi][3]){S.l.c++;SFX.ok()}else{S.l.w++;SFX.bad()}save();renderQ()}
+else if(a==='lreset'){ans={};renderQ()}
+else if(a==='lvl'){S.lvl=+t.dataset.v;save();renderRef()}
+else if(a==='copy')copy()});
+document.addEventListener('change',function(e){var t=e.target;if(t.dataset&&t.dataset.act==='cek'){S.cek[+t.dataset.i]=t.checked?1:0;save()}});
+document.addEventListener('input',function(e){var m=/^j(\d)$/.exec(e.target.id||'');if(m){S.j[+m[1]]=e.target.value;save()}});
+document.addEventListener('keydown',function(e){if(e.code==='Space'&&$('#game').classList.contains('on')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!$('#qm').classList.contains('on')&&!$('#wm').classList.contains('on')){e.preventDefault();roll()}});
+renderChips();renderQ();renderRef();reset();
+});
+</script>
+</body>
+</html>
